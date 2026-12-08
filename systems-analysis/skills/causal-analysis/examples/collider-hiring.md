@@ -32,7 +32,7 @@ Degree → Hired ← Interview Performance → Job Performance
 Among hired employees, Degree and Interview Performance become negatively correlated — a candidate with a less prestigious degree was hired because they interviewed exceptionally well, and vice versa. This induced negative association biases the estimate of Degree → Job Performance toward zero (or negative), because Interview Performance is a competing predictor of Y.
 
 ```bash
-echo '{"edges":[["DegreePrestige","Hired"],["InterviewPerformance","Hired"],["DegreePrestige","JobPerformance"],["InterviewPerformance","JobPerformance"]],"treatment":"DegreePrestige","outcome":"JobPerformance","adjustment_set":["Hired"]}' | python3 systems-analysis/skills/causal-analysis/dag_check.py
+echo '{"edges":[["DegreePrestige","Hired"],["InterviewPerformance","Hired"],["DegreePrestige","JobPerformance"],["InterviewPerformance","JobPerformance"]],"treatment":"DegreePrestige","outcome":"JobPerformance","adjustment_set":["Hired"]}' | python3 "$SKILL_DIR/dag_check.py"
 ```
 
 ```

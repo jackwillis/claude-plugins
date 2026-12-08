@@ -66,8 +66,8 @@ Run the game for the chosen size below. Display every round as you go — the us
 4. Select best 4 from `[a,b,c]`
 5. Generate 2 more `[d]`
 6. Generate 10 more `[e]`
-7. Select best from `[d,e]`, then generate 1 inspired by `[e]`
-8. Generate 7 more `[f]`
+7. Select best 3 from `[d,e]`
+8. Generate 7 inspired by those picks `[f]`
 9. Generate 4 more `[g]`
 10. Select top 5 from all `[a,b,c,d,e,f,g]`
 11. Generate 1 more `[h]`

@@ -11,6 +11,8 @@ Get clean markdown from a URL. Uses less context than WebFetch by stripping navi
 
 Try these in order. Stop at the first one that returns clean content.
 
+**Steps 1–2 send the URL to a third-party service.** For internal hosts, URLs carrying tokens or signed parameters, or anything the user treats as private, skip to step 3.
+
 All `curl` calls use a browser user agent to avoid bot-blocking:
 
 ```bash
@@ -57,7 +59,7 @@ curl -sL -A "$UA" "$URL" | pandoc -f html -t markdown-raw_html-native_divs-nativ
 
 ### 5. lynx -dump (plaintext fallback)
 
-Always available on macOS. Gets the article content but loses all markdown formatting (headers, links, emphasis become plain text).
+Widely packaged (`brew install lynx`, `apt install lynx`), though not preinstalled on macOS. Gets the article content but loses all markdown formatting (headers, links, emphasis become plain text).
 
 ```bash
 lynx -dump -nolist "$URL"
@@ -68,6 +70,7 @@ lynx -dump -nolist "$URL"
 | Situation | Strategy |
 |-----------|----------|
 | Blog post, article, documentation | Step 1 (markdown.new) or step 2 (Jina) |
+| Internal or private URL | Step 3 onward — don't send it to a proxy |
 | One proxy blocked or rate-limited | Try the other proxy |
 | Both proxies blocked | Step 3 (trafilatura) |
 | No Python tools available | Step 4 (curl + pandoc) |
@@ -79,7 +82,7 @@ lynx -dump -nolist "$URL"
 - `curl` (standard on macOS/Linux)
 - `pandoc` (for step 4)
 - `trafilatura` (optional, for step 3: `pipx install trafilatura`)
-- `lynx` (usually pre-installed on macOS)
+- `lynx` (optional, for step 5)
 
 ## Red Flags
 

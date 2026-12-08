@@ -1,6 +1,6 @@
 {
   "name": "break-things",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Failure-mode-first test design: predict how code breaks, write the guard, mutate to verify (DeMillo/Hoare/Ashby).",
   "author": {
     "name": "Jack Willis",

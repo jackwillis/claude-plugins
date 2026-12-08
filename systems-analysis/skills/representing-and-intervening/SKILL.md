@@ -44,6 +44,14 @@ LLMs agree with user framing 88% of the time (Cheng et al., 2025). The result: t
 
 **Fast exit:** If the user's diagnosis is obviously correct (they have logs, a stack trace, or direct evidence), the gate costs one sentence: "The stack trace points to X and no other component touches this path."
 
+**Elimination check:** The frame-agreement gate catches a diagnosis accepted too early. This catches one reached by ruling everything else out: "not the cache, not the DB, not the network — so it's the deploy." That inference only holds if the list was complete, and the cause you never listed can't be eliminated. If the diagnosis rests on elimination rather than direct evidence:
+
+1. List the hypotheses that were ruled out.
+2. Name one hypothesis that isn't on the list. If you can't, say so.
+3. Find one observation the diagnosis predicts and the eliminated hypotheses don't — then go look for it.
+
+No such observation found yet → call it the "remaining candidate," not the cause. **Fast exit:** if the diagnosis already has direct evidence (a log line, a reproduction, a bisect), skip this.
+
 ## Understanding, Not Just Receiving
 
 The human must be able to explain the diagnosis in their own words before acting on it. If they can't, the tool replaced their understanding rather than augmenting it. A diagnosis the human can't explain is a diagnosis they can't update when conditions change.
@@ -72,6 +80,7 @@ Stop and return to Represent if you catch yourself:
 - "It partially worked, let's tune" (may be structural, not parametric)
 - Ranking fixes by probability without stating the model they assume
 - Accepting the user's diagnosis and starting to model it (frame-agreement gate not checked)
+- "It must be X — we ruled out everything else" (elimination check not run)
 
 ## Rationalizations
 
@@ -84,6 +93,7 @@ Stop and return to Represent if you catch yourself:
 | "Predicting is overhead" | 30 seconds to predict vs. hours of undirected intervention. |
 | "Let me give you a checklist" | Checklist = intervention without representation. Model first. |
 | "The user said it's X" | Agreement ≠ diagnosis. State one alternative before accepting. |
+| "We ruled everything else out" | Only if the list was complete. Get one piece of positive evidence for X. |
 
 ## Examples
 
@@ -101,7 +111,7 @@ Stop and return to Represent if you catch yourself:
 
 - **Model reveals a regulation problem** (regulator can't match disturbance variety, "we keep adding rules") → suggest **requisite-variety** to the user.
 - **Represent phase needs causal structure from observational data** (confounders, selection bias) → suggest **causal-analysis** to the user.
-- **Production is down, what broke?** → suggest **systematic-debugging** to the user (forensic, not epistemic).
+- **Production is down, what broke?** → if **systematic-debugging** is available, suggest it to the user (forensic, not epistemic).
 - **Update reveals structural revision** — the model was wrong, not miscalibrated. If **brainstorming** is available, suggest it to the user to explore the problem space before committing to a new model.
 - **Acting on information that may have changed** — turns have passed or the user acted since your last read → suggest **staleness-check** to the user.
 - **Model is solid, intervention plan is clear** — if **writing-plans** is available, suggest it to the user. For multi-step fixes, suggest **executing-plans** or **subagent-driven-development**.

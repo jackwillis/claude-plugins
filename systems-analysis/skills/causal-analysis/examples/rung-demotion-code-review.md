@@ -33,7 +33,7 @@ The confounding structure is identifiable on paper — running the DAG through `
 ```
 
 ```bash
-echo '{"edges":[["PRComplexity","ReviewComments"],["PRComplexity","CarefulImplementation"],["CarefulImplementation","FewerIncidents"],["ReviewComments","FewerIncidents"]],"treatment":"ReviewComments","outcome":"FewerIncidents"}' | python3 systems-analysis/skills/causal-analysis/dag_check.py
+echo '{"edges":[["PRComplexity","ReviewComments"],["PRComplexity","CarefulImplementation"],["CarefulImplementation","FewerIncidents"],["ReviewComments","FewerIncidents"]],"treatment":"ReviewComments","outcome":"FewerIncidents"}' | python3 "$SKILL_DIR/dag_check.py"
 ```
 
 ```
