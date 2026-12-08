@@ -14,7 +14,9 @@ Re-reads the specific thing Claude is about to act on. States what and why in on
 
 *"Re-reading config.yaml — you mentioned editing it since I last read it."*
 
-That's it. One check, one re-read. Not a philosophical audit of all assumptions.
+Then it states the diff: what changed since the earlier read, or "unchanged." Re-reading alone isn't enough. Models can fetch the new state and still act on the old one, so naming the difference is part of the check. It also drops line numbers from the old read, and says so if your message assumes a change the file doesn't show.
+
+One check, one re-read. Not a philosophical audit of all assumptions.
 
 ## What to expect
 

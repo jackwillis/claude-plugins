@@ -50,3 +50,4 @@ assets/               # static files
 
 See `docs/internal/evaluation.md` for the skill testing methodology.
 See `docs/internal/open-questions.md` for deferred work items.
+See `docs/internal/research/` for the literature reviews behind skill claims (December 2026). Cite only sources marked verified there; several are preprints.

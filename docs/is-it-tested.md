@@ -1,6 +1,6 @@
 # Is It Tested
 
-`/is-it-tested` — based on Ashby (1956), Beizer (1990) · [Full skill](../break-things/skills/is-it-tested/SKILL.md)
+`/is-it-tested` — based on Ashby (1956) · [Full skill](../break-things/skills/is-it-tested/SKILL.md)
 
 ## When to use
 
@@ -12,11 +12,13 @@ Auto-triggers on: "is this well-tested?", "are we testing the right things?", "o
 
 Compares two things: the failure space (everything that can go wrong) and the test suite (what the tests actually catch).
 
-1. **Enumerate the failure space** — walk the boundaries of the system and list failure modes by category
+1. **Enumerate the failure space** — walk the boundaries of the system (wrong, missing, late, partial, or happening twice), walk every error handler, and list failure modes by consequence
 2. **Map the suite** — for each test, identify which failure mode it guards against
 3. **Find the gaps** — failure modes with no corresponding test
 
-When the failure space is too large to enumerate (combinatorial inputs, exponential state), the skill identifies this and recommends complementing enumeration with generative testing (property-based tests, fuzzing) — but scoped by the enumeration, not unbounded.
+When the failure space is too large to enumerate (combinatorial inputs, exponential state), the skill identifies this and recommends complementing enumeration with generative testing (property-based tests, fuzzing). The generator is aimed at the enumerated boundaries, uses the strongest property you can state, and stops at a plateau with a hard time cap, not after an arbitrary case count.
+
+Coverage counts as necessary, not sufficient: uncovered lines are listed as definite gaps, and covered code is checked for tests that execute it without asserting anything.
 
 ## What to expect
 

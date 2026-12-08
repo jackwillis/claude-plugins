@@ -15,7 +15,7 @@ Renders markdown to HTML with pandoc, then to PDF with weasyprint, styled by one
 - **default** — Charis SIL / Charter body, Fira Sans headings, ~75-character measure
 - **editing** — same as default, double-spaced for review; links become a numbered reference list and footnotes go to the page bottom
 - **correspondence** — PT Serif/PT Sans, 11pt, black-on-white, faxable
-- **disfluent** — Bitcount pixel font with an "AI-GENERATED" page header
+- **disfluent** — VT323 terminal body font and Bitcount pixel headings, with an "AI-GENERATED" page header
 
 Unless you name a theme, Claude asks which one you want before rendering. If the text was written by Claude or another LLM, it recommends `disfluent` and uses it unless you pick something else. The idea is that the page itself signals machine origin. Pair it with [`/disfluent`](disfluent.md) if you want the text to carry that friction too.
 

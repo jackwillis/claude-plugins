@@ -13,7 +13,7 @@ Auto-triggers on: editing function signatures, changing default values, modifyin
 Traces the change two hops through the codebase:
 
 1. **Name the change** — state exactly what's being modified and how
-2. **Hop one (mechanical)** — grep or find-references for every direct consumer, classify each as compatible or breaking
+2. **Hop one (mechanical)** — grep or find-references for every direct consumer, plus files that `git log` shows changing alongside this one (config, migrations, docs). Classify each as compatible or breaking
 3. **Hop two (judgment-guided)** — follow hop-one consumers that use the changing part and pass the result downstream; classify their consumers
 4. **Report** — list breaking consumers by name
 
@@ -25,7 +25,7 @@ You'll see Claude use tooling (grep, find-references) for hop one rather than re
 
 For internal changes (refactoring a loop, extracting a private helper), the skill fast-exits: the public interface absorbs the difference, nothing to trace.
 
-Hard limit: two hops. If hop two reveals something alarming, start a new trace from that point rather than extending to hop three.
+Hard limit: two hops. That's a budget, not a claim that impact stops there; no study shows it does. If hop two reveals something alarming, start a new trace from that point rather than extending to hop three.
 
 ## Example
 

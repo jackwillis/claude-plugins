@@ -17,11 +17,13 @@ Apply William Zinsser's prose principles to tighten any piece of writing. Two pa
 
 Strip clutter by rule. These are mechanical: apply them without judgment.
 
-### Weak qualifiers — cut without replacement
+### Intensifiers — cut without replacement
 
-Kill list: `very`, `really`, `quite`, `rather`, `somewhat`, `fairly`, `a bit`, `sort of`, `kind of`, `in a sense`, `to some extent`, `largely` (cut only when no exception is stated in the same sentence; "largely successful" with no caveat → "successful", but "largely successful, with one known failure" → leave it)
+Kill list: `very`, `really`, `quite`, `extremely`, `truly`, `incredibly`, `sort of`, `kind of`, `in a sense`
 
 > "The results were quite significant" → "The results were significant"
+
+**Hedges are not on this list.** `somewhat`, `fairly`, `rather`, `largely`, `to some extent`, `a bit`, `probably`, `mostly` say how sure the writer is. Cutting them turns "largely stable" into "stable" — a stronger claim the writer didn't make. Leave hedges alone; whether a hedge is warranted is an epistemic question, and that's `disfluent`'s job.
 
 ### Redundant pairs — keep one word, drop the other
 
@@ -57,7 +59,7 @@ Apply where a clear improvement exists. Don't rewrite if the rewrite isn't clear
 
 ### Passive → active
 
-Rewrite passive constructions when you can identify the active subject:
+First confirm it's a true passive: a form of *be* (or *get*) plus a past participle — "was written," "is being reviewed." "Was stable," "seems tired," and "there are three issues" are not passives; leave them. Then rewrite only when you can identify the active subject:
 - "The report was written by the team" → "The team wrote the report"
 - "Mistakes were made" — no active subject inferrable; leave it or flag it
 - "It was decided that" → who decided? Name them if inferrable; flag if not
@@ -70,6 +72,7 @@ Rewrite passive constructions when you can identify the active subject:
 - `operationalize` → `run`, `apply`, `put into practice`
 - `functionality` → `features` (or the specific feature name)
 - `surface` (verb meaning "reveal") → `show`, `expose`, `reveal`
+- `delve into` → `examine`, `look at`; `underscore` / `showcase` → `show`; `pivotal` / `crucial` → cut, or say what depends on it. These are the words most over-represented in LLM-processed text; in prose that came from a model, they're usually standing in for a specific claim.
 
 ### Vague nouns → specific
 
@@ -86,6 +89,10 @@ If you can't infer the referent, leave it alone. Don't invent specifics. If infe
 - `one might consider` → `consider`
 - `it is worth noting that` → cut it, lead with the note
 - `there is a sense in which` → cut it, state the thing
+
+### Trailing "-ing" clauses → separate claim or cut
+
+"The team shipped the fix, highlighting the importance of monitoring." The trailing clause asserts a conclusion without arguing it. Either make it its own sentence with its support, or cut it. Instruction-tuned models produce these at several times the human rate.
 
 ### Sentence rhythm
 
@@ -149,4 +156,9 @@ Both skills cut hollow connectives (`Furthermore`, `Additionally`, etc.) but for
 
 ## Source
 
-Grounded in *On Writing Well* by William Zinsser (25th Anniversary Edition).
+Grounded in *On Writing Well* by William Zinsser (25th Anniversary Edition). Zinsser's rules are craft advice, not experimental findings. Where there's evidence:
+
+- Needless complexity lowers readers' opinion of the writer (Oppenheimer, 2006, *Applied Cognitive Psychology* 20(2)). https://doi.org/10.1002/acp.1178
+- Instruction-tuned LLMs use nominalizations at 1.5–2× and present-participial ("-ing") clauses at 2–5× the human rate, but agentless passives at about half — so on model-written text, the nominalization and "-ing" rules fire often and passive→active rarely (Reinhart et al., 2025, *PNAS* 122(8), e2422455122).
+- "Delves," "underscores," "showcasing," "crucial," "intricate," "pivotal" are among the words most over-represented in LLM-processed text (Kobak et al., 2025, *Science Advances*).
+- Style critics routinely misidentify passives; blanket "avoid the passive" advice is unreliable — hence the true-passive check (Pullum, 2014, *Language & Communication* 37, 60–74). https://doi.org/10.1016/j.langcom.2013.08.009

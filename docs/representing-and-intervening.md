@@ -20,7 +20,9 @@ Forces a predict-then-observe loop before any fix:
 
 The hard rule: no fix, bypass, or diagnostic action without first stating what you expect and why.
 
-Two checks guard the diagnosis itself. If you hand Claude a diagnosis, it names one alternative that would produce the same symptoms before modeling yours. If a diagnosis was reached by ruling everything else out, Claude asks for one piece of positive evidence for it — "we eliminated the others" only works if the list was complete.
+When two models resist a distinguishing test, Claude writes each as a causal graph and runs causal-analysis's `dag_check.py` in comparison mode. If the models are Markov equivalent ("A causes B" vs. "B causes A"), the script says no log query can settle it and only an intervention will. Otherwise it lists the observations that would separate them. After two failed fixes based on the same model, Claude rebuilds the model instead of trying a third.
+
+Two checks guard the diagnosis itself. If you hand Claude a diagnosis, it restates it as a question, names one alternative that would produce the same symptoms, and names an observation that would tell them apart. If a diagnosis was reached by ruling everything else out, Claude asks for one piece of positive evidence for it — "we eliminated the others" only works if the list was complete.
 
 ## What to expect
 

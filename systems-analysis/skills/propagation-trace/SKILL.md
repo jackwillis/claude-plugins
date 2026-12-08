@@ -7,6 +7,8 @@ description: Use when about to change a shared interface — function signature,
 
 Before changing a shared interface, trace where the change propagates. Two hops, no more. Source: bounded impact analysis.
 
+The two-hop limit is a budget, not a finding. Nothing shows impact stops at two hops — transitive dependencies are a major source of client-breaking changes (Jayasuriya et al., ISSTA 2023), and static analysis recovers only about a quarter of the code a commit actually affects (Stengg et al., 2026, preprint). The skip rule in Step 3 is on firmer ground: only 7.9% of Maven clients are affected by a library's breaking changes, because most don't use the part that changed (Ochoa et al., EMSE 2022). Two hops is where tracing stays cheap and concrete. Past that, start a new trace (Step 3) rather than pretend the first one was complete.
+
 ## Proportionality
 
 If the change is internal — refactoring a loop body, renaming a local variable, extracting a private helper — it doesn't cross a module boundary and nothing depends on it. State why in one sentence and proceed. The same applies to changes behind a stable interface that absorbs the difference: same signature, same behavior, nothing to trace.
@@ -28,6 +30,14 @@ State what you're modifying and how. Be specific: "changing `process_order`'s re
 ### Step 2: Hop One (Mechanical)
 
 Find every direct consumer. **Use grep or find-references. Do not trace callers from memory.**
+
+Then check co-change history for coupling grep can't see — config, migrations, fixtures, docs, other languages:
+
+```bash
+git log --format= --name-only -- path/to/changed_file | sort | uniq -c | sort -rn | head -15
+```
+
+Files that have repeatedly changed in the same commits as this one are hop-one candidates even if nothing imports it. Mining co-changes this way predicts related changes that static references miss (Zimmermann et al., ICSE 2004). Classify them like any other consumer.
 
 For each consumer, classify:
 
@@ -58,7 +68,7 @@ State the result: "N consumers at hop one (M compatible, K breaking), P consumer
 - **"It's the same type, so it's fine."** Structural compatibility is not behavioral compatibility. Check what the consumer *assumes*, not just what it *accepts*.
 - **"I'll just trace one more hop."** Two hops is the bound. If hop two reveals something alarming, start a new trace — don't extend this one. Unbounded traces become speculation.
 - **"Nothing calls this."** Verify. Zero callers means the change is safe — or it means your search missed something. Check for dynamic dispatch, reflection, config-driven lookups, and cross-repo consumers.
-- **"The tests will catch it."** Tests catch what they test. A structurally compatible, behaviorally breaking change is exactly what passes tests that check types but not semantics.
+- **"The tests will catch it."** Tests catch what they test. A structurally compatible, behaviorally breaking change is exactly what passes tests that check types but not semantics. In one study, 29.6% of SWE-bench patches that passed the tests behaved differently from the reference fix (Wang, Pradel & Liu, 2025).
 
 ## Rationalizations
 

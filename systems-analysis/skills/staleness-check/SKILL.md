@@ -22,6 +22,11 @@ Re-read before acting. State what and why in one sentence:
 
 *"Re-reading config.yaml — you mentioned editing it since I last read it."*
 
+Then **state the diff** — what changed since the earlier read, or "unchanged." Re-reading isn't the hard part; models fetch the new state and then act on the old one anyway, because the earlier version is still sitting in context. Naming the difference out loud is what displaces it. (In agent-memory benchmarks, the best model handled outdated information correctly only 55.2% of the time — models retrieved the update and still acted on the old state; Chao et al., 2026, preprint. That's dialogue memory, not files, but the failure has the same shape.)
+
+- Drop line numbers, snippets, and line-anchored edit targets from the earlier read. Use only the new read's.
+- Check the user's message against the re-read. If they said "I fixed the import" and the import is unchanged, say so before acting — their model of the file is stale too.
+
 ## When NOT to check
 
 - You read it this turn or last turn and the user hasn't mentioned changes.
@@ -38,7 +43,7 @@ You read `auth.py`, propose a fix. The user says "I tried something, didn't work
 
 Re-read it. The user acted. Their attempt may have changed the file — line numbers shifted, new code appeared. Without the re-read, your edit targets code that moved.
 
-*"Re-reading auth.py — you mentioned trying a fix since I last read it."*
+*"Re-reading auth.py — you mentioned trying a fix since I last read it."* Then: *"Changed: you added a retry loop around `refresh_token()` (lines 40–52); my earlier fix targeted line 44, which is now inside the loop."*
 
 ## Transition Signals
 

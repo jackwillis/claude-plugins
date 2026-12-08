@@ -5,7 +5,7 @@ description: Use when designing, evaluating, or diagnosing control and regulatio
 
 # Requisite Variety
 
-Three principles for regulation and control. Sources: Ashby (1956), Conant & Ashby (1970).
+Three principles for regulation and control. Sources: Ashby (1956), Conant & Ashby (1970), Francis & Wonham (1976). No empirical studies apply these to software operations or security — what follows is a lens for reasoning, not a measured result.
 
 ## Proportionality
 
@@ -15,8 +15,8 @@ Not every regulation question needs a full variety audit. If D, R, and E are obv
 
 | Principle | Statement | Diagnostic question |
 |-----------|-----------|-------------------|
-| **Requisite Variety** | Only variety can absorb variety. A regulator needs at least as much response variety as the disturbance variety it faces. | Does R have enough distinct responses to match D's distinct disturbances? |
-| **Good Regulator** | Every good regulator must be a model of the system it regulates. Variety without structure is brute force. | Does the regulator contain a model of the system — or is it pattern-matching without representation? |
+| **Requisite Variety** | Only variety can destroy variety. Outcome variety is at least disturbance variety minus regulator variety, less whatever passive buffering absorbs (in log terms, V(E) ≥ V(D) − V(R) − K). It's a bound, not a switch: each missing response lets a slice of disturbance through to E. | Does R have enough distinct responses to match D's distinct disturbances? How much gets through if not? |
+| **Good Regulator** | Effective regulators tend to embody a model of what they regulate. Variety without structure is brute force. (The strong form — "every good regulator *must* be a model" — is Conant & Ashby's title, but their proof shows less (Virgo et al., ALIFE 2025); the rigorous version is control theory's Internal Model Principle.) | Does the regulator contain a model of the system — or is it pattern-matching without representation? |
 | **Constraints** | When the system is too large for brute-force regulation, discovering structure (constraints) in the disturbances is the regulator's only path. | Can you find constraints that reduce D's effective variety below R's capacity? |
 
 Apply in order: first check variety (capacity), then check model (structure), then look for constraints (tractability). At each step, note what you're least confident about — that's where the analysis is weakest and where you should warn the human.
@@ -56,6 +56,7 @@ A team has 200+ custom WAF rules but keeps getting breached. The SOC wants more 
 - Tuning an oscillating controller without measuring the oscillation
 - "More alerts/rules/checks" without asking: variety bottleneck or structure bottleneck?
 - Accepting "we need more rules" at face value — check whether rules *can* keep up before adding more
+- Suppressions accumulating faster than they're removed. Each one quietly shrinks what the regulator responds to while the rule count looks healthy. In one study of a public detection-rule repository, suppressions were added 5.4 times as often as removed, and 86.7% were still in force three years later (Dhananjeyan & U, 2026, preprint).
 
 ## Rationalizations
 

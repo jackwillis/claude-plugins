@@ -14,9 +14,11 @@ Three questions, then a verification step:
 
 1. **What are you guarding against?** — name the specific regression or acceptance criterion
 2. **What's the causal claim?** — "If [condition], then [behavior]"
-3. **How does it most likely break?** — predict the mutation a careless refactor would introduce
+3. **How does it most likely break?** — predict the mutation a careless refactor would introduce, starting with what could be *missing* (a guard, a branch, an error handler)
 
-Then the **mutation gate**: state the mutation in English, introduce it, run the test, confirm the test fails. If the test passes with the mutation, the test doesn't guard what you think it does.
+The expected value comes from the causal claim, written before running the code, never copied from the code's current output. Otherwise the test records today's bugs instead of catching them.
+
+Then the **mutation gate**: run the test twice unmutated to rule out flakiness, state the mutation in English, introduce it, run the test, confirm the test fails. If the test passes with the mutation, the test doesn't guard what you think it does (after checking the mutation actually changed behavior).
 
 ## What to expect
 
