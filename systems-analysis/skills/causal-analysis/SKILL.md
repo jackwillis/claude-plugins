@@ -77,6 +77,8 @@ Draw a directed acyclic graph (DAG) of the causal structure. This is not optiona
 
 **Draw edges for every plausible direct causal relationship.** Ask for each pair: "Could X directly cause Y, independent of all other variables?" For each edge, note your confidence — low-confidence edges are where sensitivity analysis should focus.
 
+**Bound the graph.** Start with T, Y, and whatever decides who gets T. Add a node only if it plausibly causes T, Y, or a node already in the graph. Stop when a pass adds no node with a path into T or Y. Past ~12 nodes, merge variables that play the same role ("prior engagement" instead of five engagement metrics) — a bigger graph isn't a more correct one, just a harder one to check.
+
 **Common confounders to check:**
 - Selection mechanism: what determines treatment assignment? Is that mechanism causally related to the outcome?
 - Time: did early outcome values cause treatment receipt?
@@ -106,12 +108,19 @@ Do not enumerate backdoor paths or pick an adjustment set by hand — that graph
 is mechanical and error-prone to do in your head. Run the check on the DAG you emitted:
 
 ```bash
-echo '<the JSON spec from Step 4>' | python3 dag_check.py
+echo '<the JSON spec from Step 4>' | python3 "$SKILL_DIR/dag_check.py"
 ```
 
-(The script is in this skill's directory: `skills/causal-analysis/dag_check.py`. It is
-pure standard-library Python — no install needed. If `python3` is genuinely unavailable,
-fall back to the manual rules in the appendix at the end of this skill.)
+`SKILL_DIR` is this skill's base directory — Claude Code prints it when the skill loads.
+Your working directory is almost never the skill directory, so a bare `dag_check.py`
+will fail. If the base directory isn't shown, locate it:
+
+```bash
+SKILL_DIR=$(ls -d ~/.claude/plugins/cache/*/systems-analysis/*/skills/causal-analysis 2>/dev/null | sort -V | tail -1)
+```
+
+The script is pure standard-library Python — no install needed. If `python3` is genuinely
+unavailable, fall back to the manual rules in the appendix at the end of this skill.
 
 The report tells you:
 

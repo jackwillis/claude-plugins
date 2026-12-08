@@ -14,7 +14,7 @@
     },
     {
       "name": "text-utils",
-      "description": "Efficient text extraction and format conversion: fetch markdown from URLs, render markdown to PDF, extract text from PDFs.",
+      "description": "Efficient text extraction and format conversion: fetch markdown from URLs, render markdown to PDF or EPUB, extract text from PDFs, generate name/phrase variations, introduce strategic disfluency, tighten prose with Zinsser's principles.",
       "source": "./text-utils"
     },
     {

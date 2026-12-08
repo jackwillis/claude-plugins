@@ -35,7 +35,7 @@ Emit the DAG as a spec for `dag_check.py`, marking the confounder as `unobserved
 The structure has one backdoor path (Mentorship ← U → Promotion) and no colliders. The only variable that blocks the path is U, which is unmeasured — so no observable adjustment set satisfies the backdoor criterion. Controlling for observable proxies (job title, tenure, performance ratings) does not solve the problem unless they fully mediate U's effect on both T and Y, and "ambition" and "political savvy" are precisely the things HR data doesn't capture.
 
 ```bash
-echo '{"edges":[["AmbitionVisibility","Mentorship"],["AmbitionVisibility","Promotion"],["Mentorship","Promotion"]],"treatment":"Mentorship","outcome":"Promotion","unobserved":["AmbitionVisibility"]}' | python3 systems-analysis/skills/causal-analysis/dag_check.py
+echo '{"edges":[["AmbitionVisibility","Mentorship"],["AmbitionVisibility","Promotion"],["Mentorship","Promotion"]],"treatment":"Mentorship","outcome":"Promotion","unobserved":["AmbitionVisibility"]}' | python3 "$SKILL_DIR/dag_check.py"
 ```
 
 ```

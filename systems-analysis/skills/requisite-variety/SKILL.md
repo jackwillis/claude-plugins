@@ -61,12 +61,11 @@ A team has 200+ custom WAF rules but keeps getting breached. The SOC wants more 
 
 | Thought | Reality |
 |---------|---------|
-| "More rules" | Adaptive D outruns enumerated R. Find constraints. |
+| "We need more rules" | Can rules keep up at all? Adaptive D outruns enumerated R. Find constraints. |
 | "Covers everything" | Coverage ≠ model. What does R *model*? |
 | "Tune until stable" | Error-controlled R is inherently imperfect. May need anticipatory. |
 | "Too complex to model" | Then too complex to regulate. Find constraints first. |
 | "More data helps" | Only if R can act on it. Variety bounds what R can do. |
-| "We need more rules" | Do rules *can* keep up? If D is adaptive, enumeration loses. |
 
 ## Examples
 

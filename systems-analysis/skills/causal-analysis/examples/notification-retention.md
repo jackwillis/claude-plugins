@@ -33,7 +33,7 @@ Emit the DAG as a spec for `dag_check.py`:
 ## Step 5: Run the Identifiability Check
 
 ```bash
-echo '{"edges":[["Engagement","Notification"],["Engagement","Retention"],["Notification","Retention"]],"treatment":"Notification","outcome":"Retention","adjustment_set":["Engagement"]}' | python3 systems-analysis/skills/causal-analysis/dag_check.py
+echo '{"edges":[["Engagement","Notification"],["Engagement","Retention"],["Notification","Retention"]],"treatment":"Notification","outcome":"Retention","adjustment_set":["Engagement"]}' | python3 "$SKILL_DIR/dag_check.py"
 ```
 
 ```

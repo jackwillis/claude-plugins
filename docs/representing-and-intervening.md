@@ -12,13 +12,15 @@ Auto-triggers on: "why is this happening", unexplained behavior, gaps between ex
 
 Forces a predict-then-observe loop before any fix:
 
-1. **Represent** — state at least two competing models of what's wrong
+1. **Represent** — state a model of what's wrong, plus a competing one if any is plausible (or one sentence on why nothing competes)
 2. **Predict** — write down what you'd expect to see if each model is correct
 3. **Intervene** — pick the cheapest test that distinguishes between models
 4. **Observe** — compare prediction to reality
 5. **Update** — revise the model or fix the problem
 
 The hard rule: no fix, bypass, or diagnostic action without first stating what you expect and why.
+
+Two checks guard the diagnosis itself. If you hand Claude a diagnosis, it names one alternative that would produce the same symptoms before modeling yours. If a diagnosis was reached by ruling everything else out, Claude asks for one piece of positive evidence for it — "we eliminated the others" only works if the list was complete.
 
 ## What to expect
 

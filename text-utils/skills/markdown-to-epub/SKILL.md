@@ -7,10 +7,18 @@ description: Use when the user wants to render markdown as an EPUB, create an eb
 
 Render markdown to EPUB3 using pandoc's native writer.
 
+## Finding the skill assets
+
+`epub.css` lives in this skill's base directory, which Claude Code prints when the skill loads. Set `SKILL_DIR` to it. If it isn't shown, locate it:
+
+```bash
+SKILL_DIR=$(ls -d ~/.claude/plugins/cache/*/text-utils/*/skills/markdown-to-epub 2>/dev/null | sort -V | tail -1)
+```
+
 ## Pipeline
 
 ```bash
-pandoc "$INPUT" -o "$OUTPUT.epub" --css="$(dirname "$0")/epub.css"
+pandoc "$INPUT" -o "$OUTPUT.epub" --css="$SKILL_DIR/epub.css"
 ```
 
 That's the whole thing. Pandoc handles packaging, navigation, and the manifest.

@@ -20,6 +20,8 @@ When given text to make disfluent:
 3. **Apply the appropriate mode** — draft (annotations) or share (rephrased)
 4. **Present the result** with a brief summary of changes
 
+**Proportionality:** If the text is short or already plain — direct observations, sourced numbers, no conclusions drawn for the reader — say so in one line and return it unchanged. Adding friction to text that has nothing to hide teaches the reader that brackets mean nothing.
+
 ## Two Modes
 
 **Draft mode** (default): For self-review. Uses bracket annotations, direct questions, explicit markers like `[unsupported]`, `[how measured?]`, `[your judgment]`. Blunt. The writer sees exactly where the friction is.
@@ -166,14 +168,6 @@ Grice's cooperative principle means readers interpret whatever style you give th
 The practical consequence: if you apply this skill formulaically — same hedges, same bracket patterns, same rhythm of rough-then-smooth — the disfluency becomes its own fluency. The roughness starts to mean "this writer is careful," and the reader relaxes again. Vary the technique. Don't let it become a house style.
 
 ---
-
-## Process
-
-1. Read the input text
-2. Determine mode (draft/share) from explicit flag or context
-3. Run surface pass: strip connectives, break completeness, break parallels, reduce subordination
-4. Run epistemic pass: flag unsupported claims, surface uncertainty, leave gaps, mark provenance
-5. Present the result with a brief summary of what changed
 
 ## Output Format
 

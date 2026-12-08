@@ -1,6 +1,6 @@
 # Claude Code Plugins for Systems Thinking
 
-**Three plugins that add structured reasoning prompts to Claude Code.**
+**Four plugins for Claude Code: three add structured reasoning and text skills, one adds an output style.**
 
 > **Experimental.** Under active development. These skills are prompt-based — the model doesn't always follow them. See `docs/internal/evaluation.md` for the testing methodology.
 
@@ -10,13 +10,23 @@ AI coding agents tend toward action over diagnosis. They can guess before modeli
 
 You tell Claude a test passes locally but fails 30% of the time in CI. Without a structured prompt, it might guess "race condition" and start adding sleeps.
 
-With the representing-and-intervening skill, the goal is for Claude to state two competing models (missing `ORDER BY` vs. race condition), pick the cheapest distinguishing test, and confirm before fixing. In practice, how reliably this happens varies — the skills add structure, not guarantees.
+With the representing-and-intervening skill, the goal is for Claude to state competing models (missing `ORDER BY` vs. race condition), pick the cheapest test that distinguishes them, and confirm before fixing. In practice, how reliably this happens varies — the skills add structure, not guarantees.
+
+## Install
+
+All four plugins are in one marketplace. Add it once:
+
+```
+/plugin marketplace add https://github.com/jackwillis/claude-plugins.git
+```
+
+Then install the plugins you want (commands below). Restart Claude Code after installing to load new skills.
 
 ## Skills
 
 ### Systems Analysis
 
-Analysis frameworks for modeling, causation, and control. Install:
+Analysis frameworks for modeling, causation, and control. Where the reasoning is mechanical, it's handed to code: causal-analysis writes its DAG as JSON and a bundled script (`dag_check.py`, standard-library Python) computes backdoor paths and the adjustment set. Install:
 
 ```
 /plugin install systems-analysis@jackwillis
@@ -60,6 +70,7 @@ Text extraction, conversion, and generation. Install:
 | Markdown to PDF | `/markdown-to-pdf` | "make a PDF", "export as PDF" |
 | Markdown to EPUB | `/markdown-to-epub` | "make an epub", "ebook version" |
 | PDF to text | `/pdf-to-text` | "read this PDF", scanned documents |
+| Zinsser | `/zinsser` | "tighten this", "cut the clutter" (explicit requests only) |
 
 ### Output Styles
 
@@ -75,28 +86,26 @@ Claude Code output styles. Install:
 
 After installing, select a style with `/config` (Output style).
 
-### Marketplace
+## Requirements
 
-All four plugins are in the same marketplace:
+**systems-analysis:** `python3` for causal-analysis's DAG check (no packages needed; the skill falls back to manual rules without it).
 
-```
-/plugin marketplace add https://github.com/jackwillis/claude-plugins.git
-```
-
-Restart Claude Code after installing to load new skills.
-
-### Requirements (text-utils)
+**text-utils:**
 
 ```bash
 # macOS
 brew install pandoc weasyprint poppler qpdf   # core
 brew install tesseract                         # optional: OCR
+pipx install ocrmypdf                          # optional: OCR wrapper
 pipx install trafilatura                       # optional: article extraction
+brew install lynx                              # optional: plaintext fetch fallback
 
 # Debian/Ubuntu
 sudo apt install pandoc weasyprint poppler-utils qpdf
 sudo apt install tesseract-ocr                 # optional: OCR
+pipx install ocrmypdf                          # optional: OCR wrapper
 pipx install trafilatura                       # optional: article extraction
+sudo apt install lynx                          # optional: plaintext fetch fallback
 ```
 
 > **Pairs well with [Superpowers](https://github.com/obra/superpowers)** — these plugins focus on *when to stop and think*. Superpowers handles planning and execution with review checkpoints. They complement each other.

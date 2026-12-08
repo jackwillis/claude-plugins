@@ -1,6 +1,6 @@
 {
   "name": "systems-analysis",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Frameworks for modeling systems before intervening: epistemic discipline (Hacking), regulatory analysis (Ashby), causal identification (Pearl), and staleness checking.",
   "author": {
     "name": "Jack Willis",

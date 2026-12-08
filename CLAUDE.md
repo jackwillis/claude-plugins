@@ -26,7 +26,7 @@ assets/               # static files
 
 ### Cross-references
 - Skills reference each other via "Arriving From Another Skill" and "Transition Signals" sections
-- When renaming or removing a skill, grep all `skills/` directories across all three plugins for stale references
+- When renaming or removing a skill, grep all `skills/` directories across all plugins for stale references
 
 ### Versioning
 - Each plugin has its own version in `.claude-plugin/plugin.json`
