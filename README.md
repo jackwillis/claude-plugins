@@ -66,11 +66,11 @@ Text extraction, conversion, and generation. Install:
 |-------|---------|-----------------|
 | [Disfluent](docs/disfluent.md) | `/disfluent` | "add friction", "make this rougher", reviewing AI text |
 | [Riff](docs/riff.md) | `/riff` | Invoke explicitly |
-| Fetch markdown | `/fetch-markdown` | Fetching web content |
-| Markdown to PDF | `/markdown-to-pdf` | "make a PDF", "export as PDF" |
-| Markdown to EPUB | `/markdown-to-epub` | "make an epub", "ebook version" |
-| PDF to text | `/pdf-to-text` | "read this PDF", scanned documents |
-| Zinsser | `/zinsser` | "tighten this", "cut the clutter" (explicit requests only) |
+| [Fetch markdown](docs/fetch-markdown.md) | `/fetch-markdown` | Fetching web content |
+| [Markdown to PDF](docs/markdown-to-pdf.md) | `/markdown-to-pdf` | "make a PDF", "export as PDF" |
+| [Markdown to EPUB](docs/markdown-to-epub.md) | `/markdown-to-epub` | "make an epub", "ebook version" |
+| [PDF to text](docs/pdf-to-text.md) | `/pdf-to-text` | "read this PDF", scanned documents |
+| [Zinsser](docs/zinsser.md) | `/zinsser` | "tighten this", "cut the clutter" (explicit requests only) |
 
 ### Output Styles
 
