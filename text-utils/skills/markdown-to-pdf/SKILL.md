@@ -37,7 +37,7 @@ pandoc "$INPUT" -t html --standalone \
   --css="$SKILL_DIR/$THEME" | weasyprint - "$OUTPUT"
 ```
 
-`links.lua` numbers each hyperlink inline and appends a reference list at the end. `footnotes.lua` converts pandoc footnotes (`[^1]`) to page-bottom footnotes. Both are built into `editing.css`. Add either filter to other themes as needed.
+`links.lua` numbers each hyperlink inline and appends a reference list at the end. `footnotes.lua` converts pandoc footnotes (`[^1]`) to page-bottom footnotes. Both are pandoc Lua filters passed on the command line — the editing pipeline above includes them, and `editing.css` styles their output. Add either `--lua-filter` to another theme's command as needed.
 
 ## Themes
 
@@ -46,9 +46,9 @@ pandoc "$INPUT" -t html --standalone \
 - **`default.css`** — Charis SIL / Charter body, Fira Sans headings, ~75 character measure
 - **`editing.css`** — same as default, double-spaced for review; links become numbered references, footnotes float to page bottom (links.lua + footnotes.lua run by default)
 - **`correspondence.css`** — PT Serif/PT Sans, 11pt, black-on-white, faxable
-- **`disfluent.css`** — Bitcount pixel font (Google Fonts), "AI-GENERATED" page header. Use for AI-generated text to signal machine origin and encourage critical reading.
+- **`disfluent.css`** — VT323 terminal font for body text, Bitcount pixel font for headings (both Google Fonts), "AI-GENERATED" page header. Use for AI-generated text to signal machine origin and encourage critical reading.
 
-All themes use cross-platform font stacks with page numbers. `disfluent.css` bundles Bitcount TTFs locally (no internet required).
+All themes use cross-platform font stacks with page numbers. `disfluent.css` bundles Bitcount and VT323 TTFs locally (no internet required).
 
 To customize: read a theme file, make the requested changes, and write it back or to a new file.
 

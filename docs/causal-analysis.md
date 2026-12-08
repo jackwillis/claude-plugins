@@ -30,6 +30,10 @@ Rather than reasoning about d-separation, backdoor paths, and adjustment sets by
 
 The script is pure standard-library Python — no install or dependencies needed. Its d-separation routines are vendored from networkx, and it carries an in-file `--selftest` (`python3 dag_check.py --selftest`). If `python3` isn't available, the skill falls back to tracing backdoor paths by the manual rules in its appendix.
 
+**Comparing models.** Given two or more candidate DAGs (`{"models": {...}}`), the script reports whether they are Markov equivalent, meaning no observational data can tell them apart. It lists the conditional independencies that would distinguish them, smallest conditioning set first, and the interventions where they disagree. Representing-and-intervening uses the same mode when competing explanations resist a distinguishing test.
+
+When the verdict is "not identifiable", the skill gives no point estimate. It says what can't be estimated and what design would estimate it.
+
 The script only decides identifiability by backdoor adjustment. It does not implement front-door or instrumental-variable estimation; when no adjustment set exists it reports the effect as not identifiable and leaves those alternatives to the analyst.
 
 After reading off the result, the skill appends a plain-language explanation (the falling-barometer analogy: a barometer predicts a storm without causing it) so the conclusion is legible to readers who don't know the graph terminology.

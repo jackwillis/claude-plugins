@@ -81,7 +81,7 @@ lynx -dump -nolist "$URL"
 
 - `curl` (standard on macOS/Linux)
 - `pandoc` (for step 4)
-- `trafilatura` (optional, for step 3: `pipx install trafilatura`)
+- `trafilatura` (optional, for step 3): run it via `uvx` (needs [uv](https://docs.astral.sh/uv/)) or install with `pipx install trafilatura`
 - `lynx` (optional, for step 5)
 
 ## Red Flags

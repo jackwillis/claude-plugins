@@ -5,11 +5,11 @@ description: Use when you need to understand why a system behaves the way it doe
 
 # Representing and Intervening
 
-You must model a system before predicting its behavior, and predict before intervening. Source: Ian Hacking, *Representing and Intervening*.
+You must model a system before predicting its behavior, and predict before intervening. Source for the loop: Andreas Zeller's scientific debugging (*Why Programs Fail*). The name is from Ian Hacking's *Representing and Intervening*, whose point is narrower and different: being able to intervene on something — manipulate it and watch what happens — is what earns belief in it. That's why this skill prefers running a check over arguing one.
 
 ## Proportionality
 
-Not every question needs the full cycle. If the system is well-understood, the failure mode is familiar, and you can state your model and prediction in one sentence each — do that and act. The discipline is *having* a model before intervening (Hacking), not the ceremony around it. Scale the formality to the cost of being wrong.
+Not every question needs the full cycle. If the system is well-understood, the failure mode is familiar, and you can state your model and prediction in one sentence each — do that and act. The discipline is *having* a model before intervening, not the ceremony around it. Scale the formality to the cost of being wrong.
 
 ## Five Phases
 
@@ -26,31 +26,57 @@ Not every question needs the full cycle. If the system is well-understood, the f
 ## Two Modes
 
 - **Lightweight (default):** Natural language model and predictions. Always start here.
-- **Formal (opt-in):** Tool-assisted (e.g., causal diagrams, logic engines). Only after lightweight model exists. Formal mode is for research, scientific, or regulatory contexts where the model needs to survive external scrutiny — not typical software engineering.
+- **Formal (when competing models resist a distinguishing test):** If you have two or more models and can't name an observation that separates them — or the one you named turned out not to — write each model as a causal graph and let a script find the tests. Don't derive distinguishing predictions in your head; that's the step models (and people) get wrong.
+
+### Formal mode: comparing models with dag_check
+
+Write each competing model as a list of directed edges over the same variables, then run:
+
+```bash
+echo '{"models": {"NPlusOne":     {"edges": [["RowCount","QueryCount"], ["QueryCount","Latency"]]},
+                  "MissingIndex": {"edges": [["RowCount","ScanTime"],   ["ScanTime","Latency"]]}},
+       "unobserved": []}' | python3 "$CA_DIR/dag_check.py"
+```
+
+`CA_DIR` is the **causal-analysis** skill's directory in this same plugin — the sibling of this skill's base directory (`<base>/../causal-analysis`). If you can't resolve it: `CA_DIR=$(ls -d ~/.claude/plugins/cache/*/systems-analysis/*/skills/causal-analysis 2>/dev/null | sort -V | tail -1)`.
+
+The report gives, for each pair of models:
+
+- **Markov equivalent: YES** — same skeleton and v-structures, so they imply exactly the same independencies (Verma & Pearl, 1990). No observational data can separate them; only an intervention can. This is the common trap: with just those two variables, "low cache hit rate causes slow requests" vs. "slow requests cause cache misses" predict the same correlations. Stop looking for a log query that settles it.
+- **Observational tests**, smallest conditioning set first — conditional independencies one model implies and the other rejects, with the open path that makes them dependent. Pick the cheapest one you can actually measure.
+- **Interventional tests** — `do(X) → watch Y` where the models disagree about whether Y moves.
+
+Read the tests off the report; your Predict phase is "Model A says this test comes back independent, Model B says dependent." Two limits: an "independent" result only counts if the test had enough data to see a dependence, and the tests only separate the models you wrote down.
 
 ## Intervention Repertoire
 
 Before picking a test, enumerate what's available: script runner, write a spec, read logs, inspect generated queries, add instrumentation, run a benchmark. The first one you think of is rarely the most informative. Pick the one that most directly tests the prediction.
 
-**Prefer executable verification.** If a claim can be checked by running code — a test, a query, a count, a timing measurement — do that instead of reasoning about it in prose. Computed results are more reliable than inferred ones.
+**Prefer executable verification.** If a claim can be checked by running code — a test, a query, a count, a timing measurement — do that instead of reasoning about it in prose. Computed results are more reliable than inferred ones. (This is the Hacking part: intervention, not representation, is what settles it.)
 
 ## Problem Setting (Schon)
 
 Are you solving the right problem, or the wrong problem correctly? The Predict gate catches "fixing without predicting" but not "predicting the answer to the wrong question."
 
-**Frame-agreement gate:** If the user provides a diagnosis ("I think it's a caching issue," "the deploy broke it"), state one alternative explanation that would produce the same symptoms before proceeding. One alternative, not an exhaustive audit. If you can't think of one, say so — that's informative too.
+**Frame-agreement gate:** If the user provides a diagnosis ("I think it's a caching issue," "the deploy broke it"), do three things before modeling it:
 
-LLMs agree with user framing 88% of the time (Cheng et al., 2025). The result: the user says "caching issue" and the model builds a correct, detailed model of a caching problem that doesn't exist. The Represent phase then produces a plausible alternative model — of the wrong problem. The frame-agreement gate fires earlier, before modeling starts, and questions the problem definition itself.
+1. **Restate it as a question.** "Is this a caching issue?" — not "Let's look at the cache." Models are markedly less sycophantic toward questions than toward statements (Dubois et al., 2026, preprint), and instructions like "don't just agree" do little.
+2. **Name one alternative** that would produce the same symptoms. One, not an exhaustive audit. If you can't think of one, say so — that's informative too.
+3. **Name one observation that would tell them apart.**
+
+On open-ended questions, LLMs leave the user's framing unchallenged 88% of the time, against 60% for humans — and framing was the hardest kind of sycophancy to mitigate (Cheng et al., ICLR 2026). On technical tasks, stating your view before asking roughly doubles how often a model flips to a wrong answer, 8.1% vs. 3.5% (Fanous et al., AIES 2025). The result: the user says "caching issue" and the model builds a correct, detailed model of a caching problem that doesn't exist. The Represent phase then produces a plausible alternative model — of the wrong problem. The frame-agreement gate fires earlier, before modeling starts, and questions the problem definition itself.
 
 **Fast exit:** If the user's diagnosis is obviously correct (they have logs, a stack trace, or direct evidence), the gate costs one sentence: "The stack trace points to X and no other component touches this path."
 
 **Elimination check:** The frame-agreement gate catches a diagnosis accepted too early. This catches one reached by ruling everything else out: "not the cache, not the DB, not the network — so it's the deploy." That inference only holds if the list was complete, and the cause you never listed can't be eliminated. If the diagnosis rests on elimination rather than direct evidence:
 
 1. List the hypotheses that were ruled out.
-2. Name one hypothesis that isn't on the list. If you can't, say so.
+2. Add a row: **"something not on this list."** It stays on the list until direct evidence removes it. Then try to name one concrete candidate for it; if you can't, say so.
 3. Find one observation the diagnosis predicts and the eliminated hypotheses don't — then go look for it.
 
 No such observation found yet → call it the "remaining candidate," not the cause. **Fast exit:** if the diagnosis already has direct evidence (a log line, a reproduction, a bisect), skip this.
+
+Why the extra row: with the correct answer removed from a list of options, frontier models still pick a listed one 55–81% of the time (Handler et al., 2026, preprint). People do it too — expert mechanics barely noticed whole branches missing from a fault tree (Fischhoff et al., 1978), and premature closure is the most common cognitive cause of diagnostic error in medicine (Graber et al., 2005).
 
 ## Understanding, Not Just Receiving
 
@@ -70,6 +96,8 @@ digraph update {
 
 Tune parameters = single-loop learning. Revise the model = double-loop learning (Argyris). Ashby's Law: if the model can't represent the system's variety, no parameter adjustment will fix it.
 
+**Two-strikes rule:** After two fixes based on the same model have failed, stop tuning. Treat the model as structurally wrong: return to Represent and write the model out fresh — new components, not the old model with adjustments. Repeated patch attempts in the same frame get less effective with each try, not more: most code models lose 60–80% of their debugging effectiveness within two or three attempts (Adnan & Kuhn, *Scientific Reports* 2025).
+
 ## Red Flags
 
 Stop and return to Represent if you catch yourself:
@@ -81,6 +109,8 @@ Stop and return to Represent if you catch yourself:
 - Ranking fixes by probability without stating the model they assume
 - Accepting the user's diagnosis and starting to model it (frame-agreement gate not checked)
 - "It must be X — we ruled out everything else" (elimination check not run)
+- Third fix attempt on the same model (two-strikes rule)
+- Proposing a log query to settle "A causes B or B causes A?" (Markov equivalent — needs an intervention)
 
 ## Rationalizations
 
@@ -100,6 +130,7 @@ Stop and return to Represent if you catch yourself:
 - [Flaky integration test](examples/flaky-test.md) — competing models (insertion order vs. race condition), executable verification
 - [API latency spike](examples/slow-api.md) — competing models (N+1 vs. index), query counting to distinguish them
 - [Design decision: queue vs. database](examples/design-decision.md) — competing approaches (not debugging), observability as the differentiator
+- [Cache misses vs. latency](examples/markov-equivalent-cache.md) — formal mode: two models that no observational data can separate, and the third variable that breaks the tie
 
 ## Arriving From Another Skill
 

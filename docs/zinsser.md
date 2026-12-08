@@ -12,9 +12,9 @@ Triggers only on explicit requests: `/zinsser`, "Zinsser this", "tighten this", 
 
 Two passes, each shown as before/after with a terse list of what changed:
 
-**Surface pass (mechanical):** Cuts weak qualifiers (`very`, `quite`, `sort of`), redundant pairs (`past history`), prepositional bloat (`divide up`), duplicate adverbs (`whisper quietly`), nominalizations (`make a decision` → `decide`), and hollow connectives (`Furthermore`, `It should be noted that`).
+**Surface pass (mechanical):** Cuts intensifiers (`very`, `quite`, `sort of`) but leaves hedges (`largely`, `somewhat`) alone, since those say how sure you are. Also cuts redundant pairs (`past history`), prepositional bloat (`divide up`), duplicate adverbs (`whisper quietly`), nominalizations (`make a decision` → `decide`), and hollow connectives (`Furthermore`, `It should be noted that`).
 
-**Voice pass (judgment):** Passive → active when the subject is known, corporate verbs → plain ones (`utilize` → `use`), vague nouns → specific ones when the referent can be inferred from context, and false impersonals (`it can be seen that`) → direct statements. It rewrites only when the result is clearly better.
+**Voice pass (judgment):** Passive → active when it's a true passive and the subject is known, LLM-favored words (`delve`, `underscore`, `pivotal`) → plain ones, trailing "…, highlighting X" clauses → their own sentence or cut, corporate verbs → plain ones (`utilize` → `use`), vague nouns → specific ones when the referent can be inferred from context, and false impersonals (`it can be seen that`) → direct statements. It rewrites only when the result is clearly better.
 
 It doesn't invent specifics. If a passive sentence has no inferable subject, or a vague noun has no inferable referent, it leaves it alone or flags it for you. Sentence rhythm gets a flag, never a rewrite. Code blocks are skipped.
 

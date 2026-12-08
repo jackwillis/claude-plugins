@@ -433,6 +433,224 @@ def format_report(spec, result):
 
 
 # ---------------------------------------------------------------------------
+# Model comparison: which observations or interventions distinguish competing
+# causal models? Spec has a "models" key instead of treatment/outcome.
+#
+#   {"models": {"A": {"edges": [...]}, "B": {"edges": [...]}},
+#    "unobserved": ["U"]}            # optional, applies to every model
+#
+# A node mentioned by one model but not another is treated as having no
+# edges in the model that omits it.
+# ---------------------------------------------------------------------------
+
+MAX_LISTED = 10  # bound on tests printed per comparison and per kind
+
+
+def skeleton(G):
+    return {frozenset((u, v)) for u in G.succ for v in G.succ[u]}
+
+
+def v_structures(G):
+    """Set of (frozenset({a, b}), c) for every a -> c <- b with a, b non-adjacent."""
+    skel = skeleton(G)
+    out = set()
+    for c in G.nodes:
+        parents = sorted(G.pred[c], key=str)
+        for i, a in enumerate(parents):
+            for b in parents[i + 1:]:
+                if frozenset((a, b)) not in skel:
+                    out.add((frozenset((a, b)), c))
+    return out
+
+
+def markov_equivalent(G1, G2):
+    """Verma & Pearl (1990): same skeleton and same v-structures."""
+    return skeleton(G1) == skeleton(G2) and v_structures(G1) == v_structures(G2)
+
+
+def implied_independencies(G, observed):
+    """Pairwise basis: for each non-adjacent observed pair, one minimal
+    separating set drawn from observed variables. Returns [(x, y, Z)]."""
+    skel = skeleton(G)
+    obs = sorted(observed, key=str)
+    claims = []
+    for i, x in enumerate(obs):
+        for y in obs[i + 1:]:
+            if frozenset((x, y)) in skel:
+                continue
+            z = find_minimal_d_separator(G, x, y, restricted=set(observed) - {x, y})
+            if z is not None:
+                claims.append((x, y, frozenset(z)))
+    return claims
+
+
+def d_connecting_path(G, x, y, Z, limit=20000):
+    """One path x ... y left open by Z, or None. Bounded search."""
+    budget = [limit]
+    result = []
+
+    def dfs(node, visited, path):
+        if budget[0] <= 0 or result:
+            return
+        budget[0] -= 1
+        if node == y:
+            if not is_path_blocked(G, path, Z):
+                result.append(list(path))
+            return
+        for nb in sorted(_undirected_neighbors(G, node), key=str):
+            if nb not in visited:
+                visited.add(nb)
+                path.append(nb)
+                dfs(nb, visited, path)
+                path.pop()
+                visited.discard(nb)
+
+    dfs(x, {x}, [x])
+    return result[0] if result else None
+
+
+def format_path(G, path):
+    out = str(path[0])
+    for a, b in zip(path, path[1:]):
+        out += (" -> " if b in G.succ[a] else " <- ") + str(b)
+    return out
+
+
+def compare_pair(GA, GB, observed):
+    """Distinguishing tests between two models (A first, then B)."""
+    obs_tests = []
+    for src, other, src_is_a in ((GA, GB, True), (GB, GA, False)):
+        for x, y, z in implied_independencies(src, observed):
+            if not is_d_separator(other, {x}, {y}, set(z)):
+                obs_tests.append({
+                    "x": x, "y": y, "z": z, "indep_in_a": src_is_a,
+                    "path": d_connecting_path(other, x, y, set(z)),
+                })
+    # Dedupe identical (x, y, Z), then smallest conditioning set first:
+    # fewer variables to measure, more statistical power.
+    seen, deduped = set(), []
+    for t in obs_tests:
+        key = (t["x"], t["y"], t["z"])
+        if key not in seen:
+            seen.add(key)
+            deduped.append(t)
+    deduped.sort(key=lambda t: (len(t["z"]), str(t["x"]), str(t["y"])))
+
+    int_tests = []
+    obs = sorted(observed, key=str)
+    for x in obs:
+        da, db = descendants(GA, x), descendants(GB, x)
+        for y in obs:
+            if y != x and ((y in da) != (y in db)):
+                int_tests.append({"x": x, "y": y, "changes_in_a": y in da})
+    return deduped, int_tests
+
+
+def read_compare_spec(text):
+    raw = json.loads(text)
+    models = raw["models"]
+    if not isinstance(models, dict) or len(models) < 2:
+        raise ValueError('"models" must be an object with at least two named models')
+    return {
+        "models": {name: [tuple(e) for e in m["edges"]] for name, m in models.items()},
+        "unobserved": set(raw.get("unobserved", [])),
+    }
+
+
+def analyze_compare(spec):
+    all_nodes = set()
+    for edges in spec["models"].values():
+        for u, v in edges:
+            all_nodes |= {u, v}
+    graphs = {}
+    for name, edges in spec["models"].items():
+        G = DAG(edges, nodes=all_nodes)
+        if not is_directed_acyclic_graph(G):
+            return {"error": f"model {name!r} contains a cycle; a DAG is required"}
+        graphs[name] = G
+    ghost = spec["unobserved"] - all_nodes
+    if ghost:
+        return {"error": f"unobserved nodes not in any model: {sorted(ghost, key=str)}"}
+    observed = all_nodes - spec["unobserved"]
+    names = list(graphs)
+    pairs = []
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            obs_t, int_t = compare_pair(graphs[a], graphs[b], observed)
+            pairs.append({
+                "a": a, "b": b, "obs": obs_t, "int": int_t,
+                "equivalent": (markov_equivalent(graphs[a], graphs[b])
+                               if not spec["unobserved"] else None),
+            })
+    return {"graphs": graphs, "observed": observed, "pairs": pairs,
+            "nodes": all_nodes}
+
+
+def _fmt_set(z):
+    return "{" + ", ".join(sorted((str(n) for n in z))) + "}"
+
+
+def format_compare_report(spec, result):
+    if "error" in result:
+        return f"ERROR: {result['error']}"
+    lines = [f"Models: {', '.join(result['graphs'])}",
+             f"Observed: {sorted(result['observed'], key=str)}",
+             f"Unobserved: {sorted(spec['unobserved'], key=str) or 'none'}",
+             "(A node a model doesn't mention is treated as unconnected in that model.)",
+             ""]
+    for p in result["pairs"]:
+        a, b = p["a"], p["b"]
+        GA, GB = result["graphs"][a], result["graphs"][b]
+        lines.append(f"=== {a} vs {b} ===")
+        if p["equivalent"] is True:
+            lines.append("Markov equivalent: YES - same skeleton and v-structures. "
+                         "No observational data can distinguish these; only an "
+                         "intervention can.")
+        elif p["equivalent"] is False:
+            lines.append("Markov equivalent: NO")
+        else:
+            lines.append("Markov equivalence: not checked (unobserved nodes present); "
+                         "relying on the observed-variable tests below.")
+        lines.append("")
+
+        lines.append("Observational tests (smallest conditioning set first):")
+        if not p["obs"]:
+            lines.append("  none - no conditional independence among observed "
+                         "variables separates these models.")
+        for i, t in enumerate(p["obs"][:MAX_LISTED], 1):
+            ind, dep = (a, b) if t["indep_in_a"] else (b, a)
+            Gdep = GB if t["indep_in_a"] else GA
+            cond = f" | {_fmt_set(t['z'])}" if t["z"] else ""
+            lines.append(f"  {i}. {t['x']} _||_ {t['y']}{cond}")
+            lines.append(f"     {ind}: independent    {dep}: dependent")
+            if t["path"]:
+                lines.append(f"     open path in {dep}: {format_path(Gdep, t['path'])}")
+        if len(p["obs"]) > MAX_LISTED:
+            lines.append(f"  ... {len(p['obs']) - MAX_LISTED} more not shown")
+        lines.append("")
+
+        lines.append("Interventional tests (change X, watch Y):")
+        if not p["int"]:
+            lines.append("  none - every intervention has the same predicted reach "
+                         "in both models.")
+        for i, t in enumerate(p["int"][:MAX_LISTED], 1):
+            yes, no = (a, b) if t["changes_in_a"] else (b, a)
+            lines.append(f"  {i}. do({t['x']}) -> watch {t['y']}    "
+                         f"{yes}: changes    {no}: no change")
+        if len(p["int"]) > MAX_LISTED:
+            lines.append(f"  ... {len(p['int']) - MAX_LISTED} more not shown")
+        lines.append("")
+
+    lines.append("Caveats:")
+    lines.append("  - Failing to detect a dependence is not evidence of independence. "
+                 "A test that comes back 'independent' supports the model predicting "
+                 "independence only if the test had enough data to see the effect.")
+    lines.append("  - These tests distinguish the models you wrote down. If the truth "
+                 "is a model not on the list, both can fail.")
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
 # Selftest harness (vectors added across tasks).
 # ---------------------------------------------------------------------------
 
@@ -546,6 +764,55 @@ def run_selftest():
     _check("backdoor_paths finds the collider path",
            bdp in backdoor_paths(colg, "T", "Y"), True)
 
+    # Model comparison.
+    ab = DAG([("A", "B")])
+    ba = DAG([("B", "A")])
+    _check("A->B ~ B->A equivalent", markov_equivalent(ab, ba), True)
+    obs_t, int_t = compare_pair(ab, ba, {"A", "B"})
+    _check("A->B vs B->A: no observational test", obs_t, [])
+    _check("A->B vs B->A: do(A) distinguishes",
+           {(t["x"], t["y"], t["changes_in_a"]) for t in int_t},
+           {("A", "B", True), ("B", "A", False)})
+
+    chain = DAG([("X", "M"), ("M", "Y")])
+    forkm = DAG([("M", "X"), ("M", "Y")])
+    collm = DAG([("X", "M"), ("Y", "M")])
+    _check("chain ~ fork equivalent", markov_equivalent(chain, forkm), True)
+    _check("chain !~ collider", markov_equivalent(chain, collm), False)
+    obs_t, _ = compare_pair(chain, collm, {"X", "M", "Y"})
+    _check("chain vs collider: both independencies distinguish",
+           {(t["x"], t["y"], t["z"], t["indep_in_a"]) for t in obs_t},
+           {("X", "Y", frozenset({"M"}), True), ("X", "Y", frozenset(), False)})
+    _check("smallest conditioning set listed first", len(obs_t[0]["z"]), 0)
+
+    # Latent confounder vs direct effect: indistinguishable observationally,
+    # distinguished by intervening on X.
+    spec_c = read_compare_spec(json.dumps({
+        "models": {"Confounded": {"edges": [["U", "X"], ["U", "Y"]]},
+                   "Direct": {"edges": [["X", "Y"]]}},
+        "unobserved": ["U"]}))
+    res_c = analyze_compare(spec_c)
+    pair = res_c["pairs"][0]
+    _check("latent: no observational test", pair["obs"], [])
+    _check("latent: do(X)->Y distinguishes",
+           [(t["x"], t["y"], t["changes_in_a"]) for t in pair["int"]],
+           [("X", "Y", False)])
+    _check("latent: equivalence not claimed", pair["equivalent"], None)
+
+    # Node mentioned in only one model is unconnected in the other.
+    res_n = analyze_compare(read_compare_spec(json.dumps({
+        "models": {"P": {"edges": [["Q", "R"], ["S", "R"]]},
+                   "Q2": {"edges": [["Q", "R"]]}}})))
+    _check("node absent from a model is unconnected there",
+           any(t["x"] == "R" and t["y"] == "S" or t["x"] == "S" and t["y"] == "R"
+               for t in res_n["pairs"][0]["obs"]), True)
+
+    rep = format_compare_report(spec_c, res_c)
+    _check("compare report mentions intervention", "do(X)" in rep, True)
+    _check("compare cycle error", "error" in analyze_compare(read_compare_spec(json.dumps({
+        "models": {"A": {"edges": [["A", "B"], ["B", "A"]]},
+                   "B": {"edges": [["A", "B"]]}}}))), True)
+
     print("ALL SELFTESTS PASSED")
 
 
@@ -558,8 +825,12 @@ def main(argv):
         print("ERROR: no input on stdin", file=sys.stderr)
         sys.exit(1)
     try:
+        if "models" in json.loads(text):
+            spec = read_compare_spec(text)
+            print(format_compare_report(spec, analyze_compare(spec)))
+            return
         spec = read_spec(text)
-    except (ValueError, KeyError) as e:
+    except (ValueError, KeyError, TypeError) as e:
         print(f"ERROR: invalid spec: {e}", file=sys.stderr)
         sys.exit(1)
     print(format_report(spec, analyze(spec)))

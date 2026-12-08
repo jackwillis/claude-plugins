@@ -50,10 +50,10 @@ By default pandoc splits at top-level headings (`#`). Override:
 --split-level=2   # split at ## instead
 ```
 
-For multi-file input, concatenate first — pandoc reads one logical document:
+For multi-file input, list the files in order — pandoc joins them into one document:
 
 ```bash
-pandoc ch01.md ch02.md ch03.md -o book.epub
+pandoc ch01.md ch02.md ch03.md -o book.epub --css="$SKILL_DIR/epub.css"
 ```
 
 ## Options

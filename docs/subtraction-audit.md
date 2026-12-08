@@ -14,11 +14,12 @@ Scopes to one module, class, or abstraction layer, then tests each component by 
 
 1. **Scope** — name the boundary (one module, one class, one feature)
 2. **List components** — name each discrete component and state its purpose in one sentence
-3. **Delete test** — for each component, remove it. Three outcomes:
+3. **Count references** — static callers, reflection and config lookups, exports. Zero references means probably dead. References that no test notices means pseudo-tested: a test gap, not dead weight.
+4. **Delete test** — for each component, remove it. Three outcomes:
    - **Something breaks** — earns its keep, move on
-   - **Nothing breaks** — go to tuition check
+   - **Nothing breaks** — if unreferenced, go to tuition check; if referenced, it's a test gap
    - **"I'm not sure"** — the component's purpose is unclear, which is a finding regardless
-4. **Tuition check** — when nothing breaks, ask: has this component finished teaching you? Can you name the simpler replacement? If yes, it's weight. If no, investigate before deleting.
+5. **Tuition check** — when nothing breaks, read the git history for why the component was introduced. Does that reason still hold? Can you name the simpler replacement? If yes, it's weight. If no, investigate before deleting.
 
 ## What to expect
 

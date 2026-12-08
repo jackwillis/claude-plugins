@@ -105,7 +105,10 @@ notes stay in your prose, not the JSON.
 ## Step 5: Run the Identifiability Check
 
 Do not enumerate backdoor paths or pick an adjustment set by hand — that graph reasoning
-is mechanical and error-prone to do in your head. Run the check on the DAG you emitted:
+is mechanical and error-prone to do in your head. On CLadder's yes/no causal questions,
+where chance is 50%, GPT-4 scored 62% (Jin et al., NeurIPS 2023); handing the formal step
+to a solver beat chain-of-thought by 18.4% on average in Logic-LM (Pan et al., 2023). Run
+the check on the DAG you emitted:
 
 ```bash
 echo '<the JSON spec from Step 4>' | python3 "$SKILL_DIR/dag_check.py"
@@ -138,6 +141,16 @@ Read the verdict off the report rather than re-deriving it. If the report says
 `not identifiable`, the effect cannot be obtained from observational data by adjustment;
 proceed to Step 6b (experiment design).
 
+**Not identifiable means no number.** Don't follow the verdict with a "rough estimate"
+from the observational data anyway — say what can't be estimated and what design would
+estimate it. Declining to answer is the correct output here, not a failure.
+
+**Two candidate DAGs and you can't tell which is right?** Pass both to the script as
+`{"models": {"A": {"edges": [...]}, "B": {"edges": [...]}}}`. It reports whether they are
+Markov equivalent (then no observational data can separate them) and lists the
+conditional independencies or interventions that would. See representing-and-intervening's
+formal mode for how to read the report.
+
 ---
 
 ## Step 6a: Observational Study Design (if identifiable)
@@ -154,6 +167,8 @@ If the effect is identified from observational data via the adjustment set:
 ## Step 6b: Experiment Design (if not identifiable from observational data)
 
 If unmeasured confounders block identification, random assignment is required.
+
+**Rung 3 caveat:** an experiment answers Rung 2 ("what happens on average if we do X?"). It does not answer an individual counterfactual ("would *this* user have churned without the notification?") — experimental and observational data together give only bounds on that (Tian & Pearl, 2000). If the question is Rung 3, say so and report what the experiment can bound.
 
 **Experiment design checklist:**
 - **Eligibility:** Define the population precisely (matches the estimand's target population)

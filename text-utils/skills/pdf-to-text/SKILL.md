@@ -72,9 +72,10 @@ If the word count is near zero for a multi-page document, it's scanned.
 ## Requirements
 
 - `pdftotext` (from poppler)
-- `tesseract` (for OCR)
-- `ocrmypdf` (optional, wraps tesseract)
 - `qpdf` (for page extraction)
+- `tesseract` (optional, for OCR)
+- `ocrmypdf` (optional, wraps tesseract)
+- `tabula-java` (optional, for complex tables)
 
 **macOS:** `brew install poppler tesseract qpdf` and optionally `pipx install ocrmypdf`
 
